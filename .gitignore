@@ -1,0 +1,49 @@
+# ---- Course material: never commit / never track ----
+docs/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# ---- Data (downloaded datasets, processed files) ----
+data/
+ml-100k/
+ml-1m/
+*.zip
+*.csv.gz
+
+# ---- Generated artifacts ----
+models/
+artifacts/
+*.joblib
+*.pkl
+reports/metrics.csv
+reports/figures/
+reports/*.pdf.tmp
+
+# ---- Notebooks ----
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# ---- Streamlit ----
+.streamlit/secrets.toml
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ---- Local course docs of any kind (defensive) ----
+*.odt
+*.odp
