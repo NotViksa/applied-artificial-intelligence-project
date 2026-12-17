@@ -80,3 +80,54 @@ reports/         генерирани метрики и графики (игно
 - [ ] Теоретични секции в `reports/report.md`: матрична факторизация, cold start и
       метрики за оценка; слайдове за теорията.
 - [ ] Code review на UI-а и evaluation harness-а (частта на Участник А).
+
+
+## Extended experimental evaluation
+
+### Completed work
+
+- 24 KNN hyperparameter configurations.
+- 12 SVD hyperparameter configurations.
+- 6 ranking comparison configurations.
+- 12 cold-start configurations across two cohorts.
+- 7 held-out evaluation configurations.
+- 12 additional regression tests.
+
+Total: 61 experimental configurations.
+All 40 automated tests passed.
+
+### Key findings
+
+- User KNN rating RMSE improved by 2.45%.
+- SVD RMSE improved by 0.64%.
+- SVD NDCG improved by 17.67%.
+- Cold-start hybrid recommendations improved precision and catalogue coverage.
+- Item KNN ranking optimization did not improve held-out performance.
+- Statistical significance has not been established.
+
+### Reproduce the experiments
+
+    python experiments/knn_tuning.py
+    python experiments/svd_tuning.py
+    python experiments/ranking_comparison.py
+    python experiments/cold_start.py
+    python experiments/cold_start_confirmation.py
+    python experiments/final_evaluation.py
+    python -m pytest -v
+
+### Notebooks
+
+- notebooks/01_eda.ipynb
+- notebooks/02_baselines_knn.ipynb
+- notebooks/03_svd_tuning.ipynb
+- notebooks/04_cold_start.ipynb
+
+### Documentation
+
+- reports/report.md
+- reports/extended_evaluation.md
+- reports/code_review.md
+
+### Notebook dependencies
+
+    python -m pip install jupyterlab ipykernel
