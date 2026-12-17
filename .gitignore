@@ -47,3 +47,6 @@ Thumbs.db
 # ---- Local course docs of any kind (defensive) ----
 *.odt
 *.odp
+
+# Generated notebook HTML exports
+notebooks/*.html

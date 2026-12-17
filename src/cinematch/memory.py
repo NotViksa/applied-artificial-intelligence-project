@@ -10,10 +10,15 @@ from .base import CatalogModel, Recommendation
 
 
 class _KNNBase(CatalogModel):
-    def __init__(self, max_neighbours: int = 300, shrinkage: float = 20.0, prior: float = 10.0):
+    def __init__(
+        self, max_neighbours: int = 300, shrinkage: float = 20.0, prior: float = 10.0, min_common: int = 1
+    ):
         self.max_neighbours = max_neighbours
         self.shrinkage = shrinkage
         self.prior = prior
+        if min_common < 1:
+            raise ValueError("min_common must be at least 1")
+        self.min_common = min_common
 
     def _top_k(self, similarity: np.ndarray, axis: int) -> np.ndarray:
         size = similarity.shape[axis]
@@ -66,14 +71,12 @@ class ItemKNN(_KNNBase):
         values = ratings["rating"].to_numpy(dtype=float)
 
         self._item_means = self._item_mean_array(ratings, prior=0.0)
-        item_means_per_row = ratings["item_id"].map(
-            pd.Series(self._item_means, index=self._all_items)
-        ).to_numpy(dtype=float)
+        item_means_per_row = (
+            ratings["item_id"].map(pd.Series(self._item_means, index=self._all_items)).to_numpy(dtype=float)
+        )
 
         shape = (len(users), len(self._all_items))
-        binary = sparse.csr_matrix(
-            (np.ones(len(ratings)), (rows, cols)), shape=shape
-        )
+        binary = sparse.csr_matrix((np.ones(len(ratings)), (rows, cols)), shape=shape)
         centered = sparse.csr_matrix((values - item_means_per_row, (rows, cols)), shape=shape)
         preference = sparse.csr_matrix((values - 2.5, (rows, cols)), shape=shape)
 
@@ -84,6 +87,7 @@ class ItemKNN(_KNNBase):
 
         co_counts = (binary.T @ binary).toarray().astype(float)
         similarity *= co_counts / (co_counts + self.shrinkage)
+        similarity[co_counts < self.min_common] = 0.0
         similarity = np.maximum(similarity, 0.0)
         np.fill_diagonal(similarity, 0.0)
 
@@ -182,8 +186,12 @@ class UserKNN(_KNNBase):
 
     name = "user-knn"
 
-    def __init__(self, max_neighbours: int = 50, shrinkage: float = 20.0, prior: float = 10.0):
-        super().__init__(max_neighbours=max_neighbours, shrinkage=shrinkage, prior=prior)
+    def __init__(
+        self, max_neighbours: int = 50, shrinkage: float = 20.0, prior: float = 10.0, min_common: int = 1
+    ):
+        super().__init__(
+            max_neighbours=max_neighbours, shrinkage=shrinkage, prior=prior, min_common=min_common
+        )
 
     def fit(self, ratings: pd.DataFrame, items: pd.DataFrame) -> "UserKNN":
         self._load_catalog(ratings, items)
@@ -205,6 +213,7 @@ class UserKNN(_KNNBase):
 
         co_counts = (binary @ binary.T).toarray().astype(float)
         similarity *= co_counts / (co_counts + self.shrinkage)
+        similarity[co_counts < self.min_common] = 0.0
         similarity = np.maximum(similarity, 0.0)
         np.fill_diagonal(similarity, 0.0)
 
